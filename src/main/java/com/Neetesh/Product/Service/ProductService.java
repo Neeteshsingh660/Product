@@ -1,0 +1,59 @@
+package com.Neetesh.Product.Service;
+
+import com.Neetesh.Product.Model.Product;
+import com.Neetesh.Product.Repository.ProductRepo;
+import lombok.SneakyThrows;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.util.List;
+@Service
+public class ProductService {
+
+    @Autowired
+     private ProductRepo repo;
+
+    public List<Product> getallProduct() {
+        return repo.findAll();
+    }
+
+
+    public Product getProduct(int id) {
+        return repo.findById(id).orElse(null);
+    }
+
+    public Product addProduct(Product product, MultipartFile imageFile) throws IOException {
+        product.setImageName(imageFile.getOriginalFilename());     // example: laptop.png
+        product.setImageType(imageFile.getContentType());          // example: image/png
+        product.setImageData(imageFile.getBytes());
+
+        repo.save(product);
+
+
+        return product;
+    }
+
+    @SneakyThrows
+    public Product updateProduct(int id, Product product, MultipartFile imageFile) {
+        product.setImageData(imageFile.getBytes());
+        product.setImageType(imageFile.getContentType());
+
+        product.setImageName(imageFile.getOriginalFilename());
+
+
+
+
+        return repo.save(product);
+    }
+
+    public void deleteProduct(int id) {
+        repo.deleteById(id);
+    }
+
+
+    public List<Product> searchProducts(String keyword) {
+        return repo.searchProducts(keyword);
+    }
+}
